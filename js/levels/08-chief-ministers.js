@@ -1,0 +1,45 @@
+/* Level: Chief Ministers (current office-holders).
+   ⚠ UPDATE AFTER ELECTIONS: change the row for that state and the asOf date below.
+   Checked against Wikipedia "List of current Indian chief ministers" and news reports, July 2026.
+   Each card row:
+   [state code(s), English, Hindi, Odia, fact English, fact Hindi, fact Odia, Wikipedia title for the photo (optional)] */
+addLevel({
+  key: "chief-ministers", color: "#FFB4A2", emoji: "🏛️", images: true, asOf: "July 2026",
+  name: L("Chief Ministers", "मुख्यमंत्री", "ମୁଖ୍ୟମନ୍ତ୍ରୀ"),
+  tagline: L("Who leads each state?", "हर राज्य का नेता कौन?", "ପ୍ରତ୍ୟେକ ରାଜ୍ୟର ନେତା କିଏ?"),
+  bank: L("Chief Minister cards", "मुख्यमंत्री कार्ड", "ମୁଖ୍ୟମନ୍ତ୍ରୀ କାର୍ଡ"),
+  tag: L("Chief Minister", "मुख्यमंत्री", "ମୁଖ୍ୟମନ୍ତ୍ରୀ"),
+  intro: L("A Chief Minister leads the government of a state. Match each Chief Minister to their state!",
+    "मुख्यमंत्री राज्य की सरकार चलाते हैं। हर मुख्यमंत्री को उनके राज्य से मिलाओ!",
+    "ମୁଖ୍ୟମନ୍ତ୍ରୀ ରାଜ୍ୟର ସରକାର ଚଳାନ୍ତି। ପ୍ରତ୍ୟେକ ମୁଖ୍ୟମନ୍ତ୍ରୀଙ୍କୁ ତାଙ୍କ ରାଜ୍ୟ ସହ ମିଳାଅ!"),
+  cards: [
+    ["AP", "N. Chandrababu Naidu", "एन. चंद्रबाबू नायडू", "ଏନ. ଚନ୍ଦ୍ରବାବୁ ନାଇଡୁ", "He is serving his fourth term as Chief Minister.", "वे चौथी बार मुख्यमंत्री बने हैं।", "ସେ ଚତୁର୍ଥ ଥର ମୁଖ୍ୟମନ୍ତ୍ରୀ ହୋଇଛନ୍ତି।", "N. Chandrababu Naidu"],
+    ["AR", "Pema Khandu", "पेमा खांडू", "ପେମା ଖାଣ୍ଡୁ", "He has led Arunachal Pradesh since 2016.", "वे 2016 से अरुणाचल प्रदेश का नेतृत्व कर रहे हैं।", "ସେ 2016ରୁ ଅରୁଣାଚଳ ପ୍ରଦେଶର ନେତୃତ୍ୱ ନେଉଛନ୍ତି।", "Pema Khandu"],
+    ["AS", "Himanta Biswa Sarma", "हिमंत बिस्वा सरमा", "ହିମନ୍ତ ବିଶ୍ୱ ଶର୍ମା", "He began his second term as Chief Minister in May 2026.", "उन्होंने मई 2026 में मुख्यमंत्री के रूप में दूसरा कार्यकाल शुरू किया।", "ସେ ମେ 2026ରେ ମୁଖ୍ୟମନ୍ତ୍ରୀ ଭାବେ ଦ୍ୱିତୀୟ କାର୍ଯ୍ୟକାଳ ଆରମ୍ଭ କଲେ।", "Himanta Biswa Sarma"],
+    ["BR", "Samrat Choudhary", "सम्राट चौधरी", "ସମ୍ରାଟ ଚୌଧୁରୀ", "He became Chief Minister of Bihar in April 2026.", "वे अप्रैल 2026 में बिहार के मुख्यमंत्री बने।", "ସେ ଏପ୍ରିଲ 2026ରେ ବିହାରର ମୁଖ୍ୟମନ୍ତ୍ରୀ ହେଲେ।", "Samrat Choudhary"],
+    ["CG", "Vishnu Deo Sai", "विष्णु देव साय", "ବିଷ୍ଣୁ ଦେଓ ସାଇ", "He became Chief Minister in December 2023.", "वे दिसंबर 2023 में मुख्यमंत्री बने।", "ସେ ଡିସେମ୍ବର 2023ରେ ମୁଖ୍ୟମନ୍ତ୍ରୀ ହେଲେ।", "Vishnu Deo Sai"],
+    ["GA", "Pramod Sawant", "प्रमोद सावंत", "ପ୍ରମୋଦ ସାୱନ୍ତ", "He has been Chief Minister of Goa since 2019.", "वे 2019 से गोवा के मुख्यमंत्री हैं।", "ସେ 2019ରୁ ଗୋଆର ମୁଖ୍ୟମନ୍ତ୍ରୀ।", "Pramod Sawant"],
+    ["GJ", "Bhupendra Patel", "भूपेंद्र पटेल", "ଭୂପେନ୍ଦ୍ର ପଟେଲ", "He has led Gujarat since 2021.", "वे 2021 से गुजरात का नेतृत्व कर रहे हैं।", "ସେ 2021ରୁ ଗୁଜରାଟର ନେତୃତ୍ୱ ନେଉଛନ୍ତି।", "Bhupendra Patel"],
+    ["HR", "Nayab Singh Saini", "नायब सिंह सैनी", "ନାୟବ ସିଂ ସୈନୀ", "He became Chief Minister of Haryana in March 2024.", "वे मार्च 2024 में हरियाणा के मुख्यमंत्री बने।", "ସେ ମାର୍ଚ୍ଚ 2024ରେ ହରିୟାଣାର ମୁଖ୍ୟମନ୍ତ୍ରୀ ହେଲେ।", "Nayab Singh Saini"],
+    ["HP", "Sukhvinder Singh Sukhu", "सुखविंदर सिंह सुक्खू", "ସୁଖବିନ୍ଦର ସିଂ ସୁକ୍ଖୁ", "He became Chief Minister in December 2022.", "वे दिसंबर 2022 में मुख्यमंत्री बने।", "ସେ ଡିସେମ୍ବର 2022ରେ ମୁଖ୍ୟମନ୍ତ୍ରୀ ହେଲେ।", "Sukhvinder Singh Sukhu"],
+    ["JH", "Hemant Soren", "हेमंत सोरेन", "ହେମନ୍ତ ସୋରେନ", "He is the son of the tribal leader Shibu Soren.", "वे आदिवासी नेता शिबू सोरेन के बेटे हैं।", "ସେ ଆଦିବାସୀ ନେତା ଶିବୁ ସୋରେନଙ୍କ ପୁଅ।", "Hemant Soren"],
+    ["KA", "D. K. Shivakumar", "डी. के. शिवकुमार", "ଡି. କେ. ଶିବକୁମାର", "He became Chief Minister of Karnataka in June 2026.", "वे जून 2026 में कर्नाटक के मुख्यमंत्री बने।", "ସେ ଜୁନ 2026ରେ କର୍ଣ୍ଣାଟକର ମୁଖ୍ୟମନ୍ତ୍ରୀ ହେଲେ।", "D. K. Shivakumar"],
+    ["KL", "V. D. Satheesan", "वी. डी. सतीशन", "ଭି. ଡି. ସତୀଶନ", "He became Chief Minister of Kerala in May 2026.", "वे मई 2026 में केरल के मुख्यमंत्री बने।", "ସେ ମେ 2026ରେ କେରଳର ମୁଖ୍ୟମନ୍ତ୍ରୀ ହେଲେ।", "V. D. Satheesan"],
+    ["MP", "Mohan Yadav", "मोहन यादव", "ମୋହନ ଯାଦବ", "He comes from the holy city of Ujjain.", "वे पवित्र नगरी उज्जैन से हैं।", "ସେ ପବିତ୍ର ନଗରୀ ଉଜ୍ଜୟିନୀରୁ ଆସିଛନ୍ତି।", "Mohan Yadav"],
+    ["MH", "Devendra Fadnavis", "देवेंद्र फडणवीस", "ଦେବେନ୍ଦ୍ର ଫଡ଼ନବୀସ", "He is serving his third term as Chief Minister.", "वे तीसरी बार मुख्यमंत्री बने हैं।", "ସେ ତୃତୀୟ ଥର ମୁଖ୍ୟମନ୍ତ୍ରୀ ହୋଇଛନ୍ତି।", "Devendra Fadnavis"],
+    ["MN", "Yumnam Khemchand Singh", "युमनाम खेमचंद सिंह", "ୟୁମନାମ ଖେମଚାନ୍ଦ ସିଂ", "He became Chief Minister of Manipur in February 2026.", "वे फ़रवरी 2026 में मणिपुर के मुख्यमंत्री बने।", "ସେ ଫେବୃଆରୀ 2026ରେ ମଣିପୁରର ମୁଖ୍ୟମନ୍ତ୍ରୀ ହେଲେ।", "Yumnam Khemchand Singh"],
+    ["ML", "Conrad Sangma", "कॉनराड संगमा", "କନରାଡ ସାଙ୍ଗମା", "His father P. A. Sangma was Speaker of the Lok Sabha.", "उनके पिता पी. ए. संगमा लोकसभा के अध्यक्ष थे।", "ତାଙ୍କ ବାପା ପି. ଏ. ସାଙ୍ଗମା ଲୋକସଭାର ବାଚସ୍ପତି ଥିଲେ।", "Conrad Sangma"],
+    ["MZ", "Lalduhoma", "लालदुहोमा", "ଲାଲଦୁହୋମା", "He was a police officer before he joined politics.", "राजनीति में आने से पहले वे पुलिस अधिकारी थे।", "ରାଜନୀତିକୁ ଆସିବା ପୂର୍ବରୁ ସେ ପୋଲିସ ଅଧିକାରୀ ଥିଲେ।", "Lalduhoma"],
+    ["NL", "Neiphiu Rio", "नेफ्यू रियो", "ନେଫିଉ ରିଓ", "He has been Chief Minister of Nagaland five times.", "वे पाँच बार नागालैंड के मुख्यमंत्री बने हैं।", "ସେ ପାଞ୍ଚ ଥର ନାଗାଲାଣ୍ଡର ମୁଖ୍ୟମନ୍ତ୍ରୀ ହୋଇଛନ୍ତି।", "Neiphiu Rio"],
+    ["OD", "Mohan Charan Majhi", "मोहन चरण माझी", "ମୋହନ ଚରଣ ମାଝୀ", "He became Chief Minister of Odisha in June 2024.", "वे जून 2024 में ओडिशा के मुख्यमंत्री बने।", "ସେ ଜୁନ 2024ରେ ଓଡ଼ିଶାର ମୁଖ୍ୟମନ୍ତ୍ରୀ ହେଲେ।", "Mohan Charan Majhi"],
+    ["PB", "Bhagwant Mann", "भगवंत मान", "ଭଗବନ୍ତ ମାନ", "He was a famous comedian before politics.", "राजनीति से पहले वे मशहूर हास्य कलाकार थे।", "ରାଜନୀତି ପୂର୍ବରୁ ସେ ପ୍ରସିଦ୍ଧ ହାସ୍ୟ କଳାକାର ଥିଲେ।", "Bhagwant Mann"],
+    ["RJ", "Bhajan Lal Sharma", "भजनलाल शर्मा", "ଭଜନଲାଲ ଶର୍ମା", "He became Chief Minister in December 2023.", "वे दिसंबर 2023 में मुख्यमंत्री बने।", "ସେ ଡିସେମ୍ବର 2023ରେ ମୁଖ୍ୟମନ୍ତ୍ରୀ ହେଲେ।", "Bhajan Lal Sharma"],
+    ["SK", "Prem Singh Tamang", "प्रेम सिंह तमांग", "ପ୍ରେମ ସିଂ ତାମାଙ୍ଗ", "He has led Sikkim since 2019.", "वे 2019 से सिक्किम का नेतृत्व कर रहे हैं।", "ସେ 2019ରୁ ସିକିମର ନେତୃତ୍ୱ ନେଉଛନ୍ତି।", "Prem Singh Tamang"],
+    ["TN", "C. Joseph Vijay", "सी. जोसेफ़ विजय", "ସି. ଜୋସେଫ ବିଜୟ", "He was a famous film star before becoming Chief Minister.", "मुख्यमंत्री बनने से पहले वे मशहूर फ़िल्म अभिनेता थे।", "ମୁଖ୍ୟମନ୍ତ୍ରୀ ହେବା ପୂର୍ବରୁ ସେ ପ୍ରସିଦ୍ଧ ଚଳଚ୍ଚିତ୍ର ଅଭିନେତା ଥିଲେ।", "Vijay (actor)"],
+    ["TG", "Revanth Reddy", "रेवंत रेड्डी", "ରେବନ୍ତ ରେଡ୍ଡି", "He became Chief Minister of Telangana in December 2023.", "वे दिसंबर 2023 में तेलंगाना के मुख्यमंत्री बने।", "ସେ ଡିସେମ୍ବର 2023ରେ ତେଲେଙ୍ଗାନାର ମୁଖ୍ୟମନ୍ତ୍ରୀ ହେଲେ।", "Revanth Reddy"],
+    ["TR", "Manik Saha", "माणिक साहा", "ମାଣିକ ସାହା", "He was a dentist before he became Chief Minister.", "मुख्यमंत्री बनने से पहले वे दाँतों के डॉक्टर थे।", "ମୁଖ୍ୟମନ୍ତ୍ରୀ ହେବା ପୂର୍ବରୁ ସେ ଦାନ୍ତ ଡାକ୍ତର ଥିଲେ।", "Manik Saha"],
+    ["UP", "Yogi Adityanath", "योगी आदित्यनाथ", "ଯୋଗୀ ଆଦିତ୍ୟନାଥ", "He has led Uttar Pradesh since 2017.", "वे 2017 से उत्तर प्रदेश का नेतृत्व कर रहे हैं।", "ସେ 2017ରୁ ଉତ୍ତର ପ୍ରଦେଶର ନେତୃତ୍ୱ ନେଉଛନ୍ତି।", "Yogi Adityanath"],
+    ["UK", "Pushkar Singh Dhami", "पुष्कर सिंह धामी", "ପୁଷ୍କର ସିଂ ଧାମୀ", "He has led Uttarakhand since 2021.", "वे 2021 से उत्तराखंड का नेतृत्व कर रहे हैं।", "ସେ 2021ରୁ ଉତ୍ତରାଖଣ୍ଡର ନେତୃତ୍ୱ ନେଉଛନ୍ତି।", "Pushkar Singh Dhami"],
+    ["WB", "Suvendu Adhikari", "शुभेंदु अधिकारी", "ଶୁଭେନ୍ଦୁ ଅଧିକାରୀ", "He became Chief Minister of West Bengal in May 2026.", "वे मई 2026 में पश्चिम बंगाल के मुख्यमंत्री बने।", "ସେ ମେ 2026ରେ ପଶ୍ଚିମବଙ୍ଗର ମୁଖ୍ୟମନ୍ତ୍ରୀ ହେଲେ।", "Suvendu Adhikari"],
+  ],
+});
