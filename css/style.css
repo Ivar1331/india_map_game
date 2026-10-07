@@ -38,6 +38,8 @@ html[lang="or"] { --font: "Baloo Bhaina 2", "Baloo 2", "Noto Sans Oriya", system
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 *, *::before, *::after { box-sizing: inherit; }
 html, body { height: 100%; margin: 0; }
+html { height: var(--app-h, 100dvh); }
+@supports (height: 100dvh) { html { height: var(--app-h, 100dvh); } }
 body {
   background: var(--paper); color: var(--ink); font-family: var(--font); font-weight: 500;
   -webkit-font-smoothing: antialiased; overflow: hidden; overscroll-behavior: none;
@@ -49,6 +51,11 @@ svg { display: block; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 #app { height: 100%; position: relative; }
+body { touch-action: manipulation; -webkit-touch-callout: none; }
+img { -webkit-user-drag: none; user-select: none; }
+.card, .card * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.card img { pointer-events: none; }
+.map-stage { touch-action: none; }
 .screen { position: absolute; inset: 0; display: none; }
 #app[data-screen="home"] #home, #app[data-screen="play"] #play { display: flex; }
 
@@ -215,8 +222,9 @@ html[lang="hi"] .hero-title, html[lang="or"] .hero-title { line-height: 1.12; le
 .card .thumb img.ok + i { display: none; }
 .card .thumb i { position: absolute; font-style: normal; }
 .card .tag { font-size: 11px; font-weight: 800; opacity: .55; line-height: 1.2; }
-.card .txt { font-size: 17px; font-weight: 800; line-height: 1.12; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: break-word; hyphens: auto; }
+.card .txt { font-size: 17px; font-weight: 800; line-height: 1.12; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: normal; word-break: normal; }
 .card.long .txt { font-size: 14px; }
+.card.xlong .txt { font-size: 13px; letter-spacing: -.01em; }
 .card .arrow { position: absolute; right: 10px; top: 50%; width: 24px; height: 24px; margin-top: -12px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
 .card .arrow svg { width: 12px; height: 12px; }
 .card.lifted { opacity: .25; transform: scale(.94); box-shadow: none; }
@@ -256,21 +264,40 @@ html[lang="hi"] .hero-title, html[lang="or"] .hero-title { line-height: 1.12; le
 .ghost .pill i { width: 12px; height: 12px; border-radius: 50%; background: var(--hc, #fff); box-shadow: 0 0 0 3px rgba(255,255,255,.15); }
 .ghost .pill.fire i { animation: flick .35s ease-in-out infinite alternate; }
 @keyframes flick { to { transform: scale(1.45); } }
-/* the drop pointer: a big target ring. On touch it floats above the finger so it is never hidden. */
-.reticle { position: absolute; left: 0; top: 0; width: var(--rs, 30px); height: var(--rs, 30px); margin: calc(var(--rs, 30px) / -2) 0 0 calc(var(--rs, 30px) / -2);
-  border-radius: 50%; display: none; pointer-events: none; z-index: 2;
-  background: radial-gradient(circle, var(--hc, #fff) 0 18%, transparent 19%);
-  box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink), 0 0 0 9px rgba(255,255,255,.75), 0 6px 14px 6px rgba(0,0,0,.25); }
-.reticle::before, .reticle::after { content: ""; position: absolute; left: 50%; top: 50%; background: var(--ink); border-radius: 2px; }
-.reticle::before { width: 3px; height: 140%; transform: translate(-50%, -50%); -webkit-mask: linear-gradient(#000 0 28%, transparent 28% 72%, #000 72%); mask: linear-gradient(#000 0 28%, transparent 28% 72%, #000 72%); }
-.reticle::after { width: 140%; height: 3px; transform: translate(-50%, -50%); -webkit-mask: linear-gradient(90deg, #000 0 28%, transparent 28% 72%, #000 72%); mask: linear-gradient(90deg, #000 0 28%, transparent 28% 72%, #000 72%); }
-.reticle.touch { --rs: 46px; animation: reticle 1s ease-in-out infinite; }
+/* the drop pointer (mouse): a big, high-contrast target ring */
+.reticle { position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; display: none; pointer-events: none; z-index: 2;
+  border: 4px solid var(--hc, #FFC23A); box-shadow: 0 0 0 3px #1C3326, inset 0 0 0 3px #1C3326, 0 4px 14px 4px rgba(0,0,0,.3);
+  animation: reticle 1s ease-in-out infinite; }
+.reticle::before, .reticle::after { content: ""; position: absolute; left: 50%; top: 50%; background: #1C3326; border-radius: 3px; }
+.reticle::before { width: 4px; height: 60px; transform: translate(-50%, -50%); -webkit-mask: linear-gradient(#000 0 30%, transparent 30% 70%, #000 70%); mask: linear-gradient(#000 0 30%, transparent 30% 70%, #000 70%); }
+.reticle::after { width: 60px; height: 4px; transform: translate(-50%, -50%); -webkit-mask: linear-gradient(90deg, #000 0 30%, transparent 30% 70%, #000 70%); mask: linear-gradient(90deg, #000 0 30%, transparent 30% 70%, #000 70%); }
 .reticle.fire { animation-duration: .35s; }
-@keyframes reticle { 50% { transform: scale(1.12); } }
-.tether { position: absolute; left: 0; top: 0; width: 4px; margin-left: -2px; border-radius: 2px; transform-origin: 50% 0; display: none; pointer-events: none;
-  background: repeating-linear-gradient(var(--ink) 0 6px, transparent 6px 11px); opacity: .7; }
-.ghost.flyback { transition: transform .32s cubic-bezier(.3,1.2,.5,1), opacity .32s; }
-.ghost.vanish { transition: transform .35s ease, opacity .35s ease; opacity: 0; }
+@keyframes reticle { 50% { transform: scale(1.15); } }
+/* on touch the finger itself marks the spot: a bold ring around the fingertip */
+#drag-layer.touching .reticle { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-width: 6px; background: rgba(255,255,255,.18); }
+#drag-layer.touching .reticle::before, #drag-layer.touching .reticle::after { display: none; }
+.ghost.hide { opacity: 0 !important; }
+
+/* the touch magnifier: shows the map under the finger, enlarged, with a crosshair on the exact drop spot */
+.loupe { position: absolute; left: 0; top: 0; width: 156px; height: 156px; display: none; pointer-events: none; z-index: 3; will-change: transform; }
+.loupe svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; background: #BEE3F1;
+  border: 6px solid var(--hc, #FFC23A); box-shadow: 0 0 0 3px #1C3326, 0 14px 30px -6px rgba(0,0,0,.5); box-sizing: border-box; }
+.loupe svg .coast path { fill: none; stroke: #33433A; stroke-width: 3.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.loupe svg .land-shadow path { fill: #8FC3D9; }
+.loupe svg .region { stroke: #33433A; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.loupe svg .region.ut { fill: url(#hatch); }
+.loupe svg .region.hover { fill: #FFE07A !important; }
+.loupe svg .sea-name { display: none; }
+.loupe svg .lbl { font-weight: 800; fill: #1C3326; paint-order: stroke; stroke: rgba(255,255,255,.92); text-anchor: middle; dominant-baseline: central; }
+.loupe-cross { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 3px solid #1C3326; box-shadow: 0 0 0 2px #fff, inset 0 0 0 2px #fff; }
+.loupe-cross::before, .loupe-cross::after { content: ""; position: absolute; left: 50%; top: 50%; background: #1C3326; transform: translate(-50%, -50%); border-radius: 2px; }
+.loupe-cross::before { width: 3px; height: 9px; }
+.loupe-cross::after { width: 9px; height: 3px; }
+.loupe.fire .loupe-cross { animation: reticle .35s ease-in-out infinite; }
+.loupe-hint { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); padding: 3px 12px; border-radius: 999px; background: #1C3326; color: #fff; font-size: 14px; font-weight: 800; white-space: nowrap; box-shadow: 0 0 0 3px var(--hc, #FFC23A); }
+.loupe-hint:empty { display: none; }
+.loupe-name { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); max-width: 190px; padding: 3px 12px; border-radius: 999px; background: #fff; color: #1C3326; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 0 0 2px #1C3326; }
+@media (max-width: 380px) { .loupe { width: 136px; height: 136px; } }
 
 /* ------------------------------------------------------------ celebrations */
 #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }

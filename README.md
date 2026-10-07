@@ -121,6 +121,14 @@ Upload the whole `discover-india` folder into your site, for example into `publi
 
 ---
 
+## Updating the Netlify site
+
+If you deployed by dragging the folder onto Netlify: open your site on app.netlify.com → **Deploys**, and drag the new `discover-india` folder onto the drop area. If Netlify is connected to your GitHub repository, just commit and push; it redeploys by itself.
+
+The included `netlify.toml` tells phones to always fetch the newest game files, so nobody gets stuck on an old version.
+
+---
+
 ## Step 6 — Changing content later
 
 All words are in plain files. You don't need to know JavaScript, just keep the quotes and commas.
@@ -160,7 +168,7 @@ This checks that every level still has three languages, valid state codes, and c
 
 - Drag a card onto its state, or **tap a card and then tap the state**.
 - While dragging, the hint says **Cold → Warm → Hot → On fire!**, and gentle ticks speed up as you get close.
-- On phones, the target ring floats just above your finger, so you can always see where the card will land.
+- On phones, a bold ring marks your fingertip and a **magnifier** above it shows the map under your finger, enlarged, with the state name and the Hot/Cold hint. The card lands exactly where your finger is.
 - **Zoom:** pinch with two fingers, use the mouse wheel, double-click, or press **+ / − / ⤢** on the map.
 - 10 points per right card, +5 bonus from 3 in a row. Fewer mistakes earn more stars.
 - **Keys:** `1–9` choose a level · `L` language · `R` restart · `H` hints · `M` sound · `?` rules · `+`/`-`/`0` zoom · `Esc` home

@@ -19,7 +19,7 @@ const PAPER = [251, 248, 238];
 // Hot/cold distances in map units (the map is 1000 units wide)
 const HINTS = [[0, "fire", "#FF6A3D"], [39, "hot", "#FFA45C"], [113, "warm", "#FFD45C"], [Infinity, "cold", "#8EC5FF"]];
 const DROP_TOLERANCE_PX = 7;           // forgiving drops near a border, in screen pixels
-const TOUCH_LIFT_PX = 64;              // on touch screens the drop point floats this far above the finger
+const LOUPE_ZOOM = 2.6;                 // how much the touch magnifier enlarges the map under the finger
 const MAX_ZOOM = 6;
 const STORE_KEY = "discover-india-tolo-v1";
 const IMG_CACHE_KEY = "discover-india-photos-v1";
@@ -360,7 +360,8 @@ const mapSvg = $("#map");
 const stage = $("#map-stage");
 const layer = $("#drag-layer");
 const reticle = $("#reticle");
-const tether = $("#tether");
+const loupe = $("#loupe");
+const loupeSvg = $("#loupe svg");
 let pointer = [innerWidth / 2, innerHeight / 2];
 
 function say(s) { (S.mode === "home" ? homeSpeech : playSpeech).say(s); }
@@ -372,7 +373,6 @@ const view = { ...VB };                       // the part of the map on screen (
 const zoomLevel = () => VB.w / view.w;
 const regions = [];
 const bySid = {};
-const hitCtx = document.createElement("canvas").getContext("2d");
 let mapScale = 1;                             // screen pixels per map unit
 
 function buildMap() {
@@ -382,20 +382,29 @@ function buildMap() {
   svgEl("rect", { width: 9, height: 9, fill: "#EEECE4" }, hatch);
   svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 9, stroke: "#DAD6CA", "stroke-width": 3.4 }, hatch);
 
-  const seaNames = svgEl("g", {}, mapSvg);
+  const world = svgEl("g", { id: "map-world" }, mapSvg);
+  const seaNames = svgEl("g", {}, world);
   [[118, 790], [700, 745], [575, 1110]].forEach((p, i) => {
     svgEl("text", { class: "sea-name", x: p[0], y: p[1], "text-anchor": "middle", "data-sea": i }, seaNames);
   });
-  const shadow = svgEl("g", { class: "land-shadow", transform: "translate(7 10)" }, mapSvg);
-  const coast = svgEl("g", { class: "coast" }, mapSvg);
-  const fills = svgEl("g", {}, mapSvg);
-  const dots = svgEl("g", {}, mapSvg);
-  mapSvg._labels = svgEl("g", {}, mapSvg);
-  mapSvg._fx = svgEl("g", {}, mapSvg);
+  const shadow = svgEl("g", { class: "land-shadow", transform: "translate(7 10)" }, world);
+  const coast = svgEl("g", { class: "coast" }, world);
+  const fills = svgEl("g", {}, world);
+  const dots = svgEl("g", {}, world);
+  mapSvg._labels = svgEl("g", {}, world);
+  mapSvg._fx = svgEl("g", {}, world);
 
   for (const r of MAP.regions) {
     const d = ringsToD(r.rings);
-    const reg = { ...r, d, path: d ? new Path2D(d) : null, isState: r.sid > 0 };
+    const reg = { ...r, d, isState: r.sid > 0, bbox: null };
+    if (r.rings.length) {
+      const b = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const ring of r.rings) for (let i = 0; i < ring.length; i += 2) {
+        b[0] = Math.min(b[0], ring[i]); b[1] = Math.min(b[1], ring[i + 1]);
+        b[2] = Math.max(b[2], ring[i]); b[3] = Math.max(b[3], ring[i + 1]);
+      }
+      reg.bbox = b;
+    }
     if (d) {
       svgEl("path", { d }, shadow);
       svgEl("path", { d }, coast);
@@ -547,7 +556,20 @@ function distToRings(rings, x, y) {
   }
   return Math.sqrt(best);
 }
-const inside = (reg, p) => reg.path && hitCtx.isPointInPath(reg.path, p[0], p[1], "evenodd");
+// even-odd point-in-polygon on the region's own rings (no canvas: works the same in every browser)
+function inside(reg, p) {
+  const b = reg.bbox;
+  if (!b || p[0] < b[0] || p[0] > b[2] || p[1] < b[1] || p[1] > b[3]) return false;
+  const [x, y] = p;
+  let c = false;
+  for (const r of reg.rings) {
+    for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+      const xi = r[i], yi = r[i + 1], xj = r[j], yj = r[j + 1];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+    }
+  }
+  return c;
+}
 
 // What is under the screen point? -> {kind: state|ut|sea|off, reg}
 function hitTest(x, y) {
@@ -1064,6 +1086,7 @@ function fillCard(el, c) {
   el.innerHTML = (lv.images ? `<span class="thumb">${p && p.src ? `<img alt="" src="${esc(p.src)}" onload="this.classList.add('ok')" onerror="this.remove()">` : ""}<i>${lv.emoji}</i></span>` : "") +
     `<span class="tag">${esc(tl(lv.tag))}</span><span class="txt">${esc(txt)}</span><span class="arrow">${icon("i-arrow", "#fff")}</span>`;
   el.classList.toggle("long", graphemes(txt).length > (lv.images ? 13 : 15));
+  el.classList.toggle("xlong", Math.max(...txt.split(/\s+/).map((w) => graphemes(w).length)) > (lv.images ? 9 : 11));
   el.setAttribute("aria-label", txt);
 }
 function applyThumbs() {
@@ -1123,15 +1146,33 @@ function startDrag(card, x, y, touch) {
   clearSelection();
   hidePhoto();
   const ghost = makeGhost(card);
-  drag.active = { card, ghost, x, y, gx: x, gy: y, vx: 0, lastX: x, hintKey: "", over: false, touch, lift: touch ? TOUCH_LIFT_PX : 0 };
+  drag.active = { card, ghost, x, y, gx: x, gy: y, vx: 0, lastX: x, hintKey: "", over: false, touch };
+  layer.classList.toggle("touching", touch);
+  $(".loupe-name", loupe).textContent = tl(card.text);
   card.el.classList.add("lifted");
   reticle.classList.toggle("touch", touch);
   audio.play("pick");
   buzz(12);
   toloPlay.react("think", Infinity);
 }
-// where the card will land: on touch screens, a little above the finger
-const dropPoint = (a) => [a.x, a.y - a.lift];
+// the card lands exactly where the finger / mouse is
+const dropPoint = (a) => [a.x, a.y];
+
+// the touch magnifier: a round window above the finger showing the map underneath, enlarged
+function placeLoupe(a, px, py) {
+  const show = a.touch && a.over;
+  loupe.style.display = show ? "block" : "none";
+  if (!show) return;
+  const D = loupe.offsetWidth || 150, R = D / 2, gap = 34;
+  let lx = px, ly = py - R - gap - 26;                         // above the finger…
+  if (ly - R < 6) { ly = py; lx = px + (px < innerWidth / 2 ? 1 : -1) * (R + gap + 20); }   // …or beside it near the top
+  lx = clamp(lx, R + 6, innerWidth - R - 6);
+  loupe.style.transform = `translate(${lx - R}px,${ly - R}px)`;
+  const p = toMap(px, py);
+  if (!p) return;
+  const r = R / (mapScale * LOUPE_ZOOM);
+  loupeSvg.setAttribute("viewBox", `${(p[0] - r).toFixed(2)} ${(p[1] - r).toFixed(2)} ${(2 * r).toFixed(2)} ${(2 * r).toFixed(2)}`);
+}
 
 function updateDrag(a) {
   const [px, py] = dropPoint(a);
@@ -1143,18 +1184,15 @@ function updateDrag(a) {
   autoPan(px, py);
   // the dragged card floats above the drop point so the map stays visible
   const tilt = clamp(-a.vx * .8, -10, 10);
-  const w = 210, h = 70, sc = a.over ? (a.touch ? .78 : .84) : 1.06;
+  const w = 210, h = 70, sc = a.over ? .84 : (a.touch ? .9 : 1.06);
   const tx = clamp(a.gx - w / 2, 4 - w * (1 - sc) / 2, innerWidth - 4 - w * (1 + sc) / 2);
-  const ty = a.over ? a.gy - h - (a.touch ? 34 : 22) : a.gy - h / 2;
+  const ty = a.over ? a.gy - h - 22 : a.touch ? a.gy - h - 44 : a.gy - h / 2;   // on touch keep the card above the finger
+  a.ghost.classList.toggle("hide", a.touch && a.over);          // on touch the loupe replaces the card over the map
   a.ghost.style.transform = `translate(${tx}px,${ty}px) rotate(${tilt}deg) scale(${sc})`;
   a.ghost.style.transformOrigin = a.over ? "50% 100%" : "50% 50%";
   reticle.style.display = a.over ? "block" : "none";
-  reticle.style.transform = `translate(${px}px,${py}px)`;
-  if (a.touch && a.over) {
-    tether.style.display = "block";
-    tether.style.height = `${a.lift - 14}px`;
-    tether.style.transform = `translate(${a.x}px,${py + 14}px)`;
-  } else tether.style.display = "none";
+  reticle.style.left = px + "px"; reticle.style.top = py + "px";
+  placeLoupe(a, px, py);
   // hot / cold hint
   let key = "", col = "#fff";
   if (!a.over) key = "dragOnto";
@@ -1170,8 +1208,12 @@ function updateDrag(a) {
     pill.classList.toggle("fire", key === "fire");
     $("b", pill).textContent = key ? t(key) : "";
     a.ghost.style.setProperty("--hc", col);
-    reticle.style.setProperty("--hc", a.over && S.hints && key ? col : "#fff");
+    const hc = a.over && S.hints && key ? col : "#FFC23A";
+    reticle.style.setProperty("--hc", hc);
     reticle.classList.toggle("fire", key === "fire");
+    loupe.style.setProperty("--hc", hc);
+    loupe.classList.toggle("fire", key === "fire");
+    $(".loupe-hint", loupe).textContent = a.over && S.hints && key ? t(key) : "";
     cardEl.classList.toggle("hinted", a.over && S.hints && !!key);
     if (key === "fire") buzz(15);
   }
@@ -1188,7 +1230,7 @@ function autoPan(px, py) {
 function endGhost(a, how) {
   const g = a.ghost;
   reticle.style.display = "none";
-  tether.style.display = "none";
+  loupe.style.display = "none";
   setHover(null);
   if (how === "vanish") {
     g.classList.add("vanish");
@@ -1256,6 +1298,13 @@ bank.addEventListener("pointerdown", (e) => {
   drag.pending = { card, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, id: e.pointerId, type: e.pointerType, axis: bankAxis(), mode: null };
   if (e.pointerType === "mouse") e.preventDefault();
 });
+// Phones (iPhone Safari especially) may otherwise start scrolling, a long-press menu or a native image drag
+// in the middle of a card drag, which cancels it. We scroll the card strip ourselves, so block the defaults.
+bank.addEventListener("touchstart", (e) => { if (S.mode === "play" && e.target.closest(".card")) e.preventDefault(); }, { passive: false });
+document.addEventListener("touchmove", (e) => { if (drag.active || drag.pending) e.preventDefault(); }, { passive: false });
+stage.addEventListener("touchmove", (e) => { if (S.mode === "play") e.preventDefault(); }, { passive: false });
+bank.addEventListener("dragstart", (e) => e.preventDefault());
+bank.addEventListener("contextmenu", (e) => e.preventDefault());
 window.addEventListener("pointermove", (e) => {
   pointer = [e.clientX, e.clientY];
   const p = drag.pending;
@@ -1294,6 +1343,7 @@ window.addEventListener("pointerup", (e) => {
   }
 });
 window.addEventListener("pointercancel", (e) => { if (!gest.pts.has(e.pointerId)) cancelDrag(); });
+window.addEventListener("blur", () => cancelDrag());
 
 // ================================================================ MAP GESTURES: tap, pan, pinch, wheel
 const gest = { pts: new Map(), mode: null, moved: false, suppress: false };
@@ -1417,7 +1467,14 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) { if (S.pausedAt === null) S.pausedAt = performance.now(); }
   else if (S.pausedAt !== null) { S.startTime += performance.now() - S.pausedAt; S.pausedAt = null; }
 });
-addEventListener("resize", () => { FX.resize(); measureMap(); });
+function setVH() {
+  const h = (window.visualViewport && visualViewport.height) || innerHeight;
+  document.documentElement.style.setProperty("--app-h", h + "px");
+}
+setVH();
+addEventListener("resize", () => { setVH(); FX.resize(); measureMap(); });
+window.visualViewport?.addEventListener("resize", () => { setVH(); measureMap(); });
+addEventListener("orientationchange", () => setTimeout(() => { setVH(); FX.resize(); measureMap(); }, 250));
 addEventListener("online", () => { if (S.cards.length && LV().images) Photos.load(S.cards.map((c) => c.wiki)).then(applyThumbs); });
 
 // ================================================================ MAIN LOOP
@@ -1452,5 +1509,5 @@ setScreen("home");
 homeSpeech.say(t("homeHello"));
 requestAnimationFrame(frame);
 if (document.fonts) document.fonts.ready.then(measureMap);
-if (/[?&]debug\b/.test(location.search)) window.__tolo = { S, bySid, toScreen, LEVELS, finishLevel, correct, Photos, view, zoomAt };
+if (/[?&]debug\b/.test(location.search)) window.__tolo = { S, bySid, inside, toScreen, LEVELS, finishLevel, correct, Photos, view, zoomAt };
 })();
