@@ -63,7 +63,9 @@ const S = {
   lang: LANGS.includes(saved.lang) ? saved.lang : (browserLang === "hi" || browserLang === "or" ? browserLang : "en"),
   best: saved.stars && typeof saved.stars === "object" ? saved.stars : {},
   hints: saved.hints !== false,
-  mode: "home", level: 0, seenRules: false, unlockAll: false,
+  mode: "home", level: 0, seenRules: false,
+  // Teacher mode: press U on the home screen, or open the page with ?unlock at the end of the address
+  unlockAll: /[?&]unlock\b/.test(location.search),
   cards: [], placed: new Map(), score: 0, streak: 0, bestStreak: 0, mistakes: 0,
   startTime: 0, pausedAt: null, endTime: null, selected: null,
 };
@@ -1506,7 +1508,7 @@ document.documentElement.lang = S.lang;
 resetLevel(0);
 applyTexts();
 setScreen("home");
-homeSpeech.say(t("homeHello"));
+homeSpeech.say(S.unlockAll ? t("teacher") : t("homeHello"));
 requestAnimationFrame(frame);
 if (document.fonts) document.fonts.ready.then(measureMap);
 if (/[?&]debug\b/.test(location.search)) window.__tolo = { S, bySid, inside, toScreen, LEVELS, finishLevel, correct, Photos, view, zoomAt };
